@@ -23,7 +23,5 @@ export class DummyAiCoreStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
-    // TODO: Notification service stack needs to be added
-    // See architecture decision in .kiro/steering/architecture-notification-service.md
   }
 }
