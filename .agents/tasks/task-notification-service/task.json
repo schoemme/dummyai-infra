@@ -1,0 +1,7 @@
+{
+  "task_id": "task-notification-service",
+  "task_description": "Complete the DummyAI notification service infrastructure. The project has a partial notification-stack.ts and Lambda handler, but is missing: tsconfig.json, jest.config.js, preferences Lambda handler, standards compliance fixes (encryption, IAM auth, full alarm coverage), stack wiring in bin/app.ts, and CDK snapshot tests for both stacks.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

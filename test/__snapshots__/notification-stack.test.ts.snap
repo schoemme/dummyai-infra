@@ -1,0 +1,911 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Notification Stack matches snapshot 1`] = `
+{
+  "Outputs": {
+    "NotificationPreferencesApiEndpoint6177A735": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "NotificationPreferencesApi9CA62DAE",
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region",
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "NotificationPreferencesApiDeploymentStageprod40EBAD4D",
+            },
+            "/",
+          ],
+        ],
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "ApiAccessLogsE9DF007D": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 731,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "EmailNotificationTopic0672A286": {
+      "Properties": {
+        "TopicName": "dummyai-email-notifications",
+      },
+      "Type": "AWS::SNS::Topic",
+    },
+    "JobCompletionDLQA7D89604": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "QueueName": "dummyai-job-completion-dlq",
+        "SqsManagedSseEnabled": true,
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "JobCompletionQueueC98F036D": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "QueueName": "dummyai-job-completion",
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "JobCompletionDLQA7D89604",
+              "Arn",
+            ],
+          },
+          "maxReceiveCount": 3,
+        },
+        "SqsManagedSseEnabled": true,
+        "VisibilityTimeout": 300,
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "NotificationPreferencesApi9CA62DAE": {
+      "Properties": {
+        "Name": "dummyai-notification-preferences",
+      },
+      "Type": "AWS::ApiGateway::RestApi",
+    },
+    "NotificationPreferencesApiAccountE67716E3": {
+      "DeletionPolicy": "Retain",
+      "DependsOn": [
+        "NotificationPreferencesApi9CA62DAE",
+      ],
+      "Properties": {
+        "CloudWatchRoleArn": {
+          "Fn::GetAtt": [
+            "NotificationPreferencesApiCloudWatchRoleE19F3799",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ApiGateway::Account",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "NotificationPreferencesApiCloudWatchRoleE19F3799": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "NotificationPreferencesApiDeployment8889F828aa349d08721c059e833cc72e1424d188": {
+      "DependsOn": [
+        "NotificationPreferencesApipreferencesuserIdGETD0E84279",
+        "NotificationPreferencesApipreferencesuserIdPUTDFBEA153",
+        "NotificationPreferencesApipreferencesuserId3F6EFD16",
+        "NotificationPreferencesApipreferencesE79B81CE",
+      ],
+      "Metadata": {
+        "aws:cdk:do-not-refactor": true,
+      },
+      "Properties": {
+        "Description": "Automatically created by the RestApi construct",
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+      },
+      "Type": "AWS::ApiGateway::Deployment",
+    },
+    "NotificationPreferencesApiDeploymentStageprod40EBAD4D": {
+      "DependsOn": [
+        "NotificationPreferencesApiAccountE67716E3",
+      ],
+      "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "ApiAccessLogsE9DF007D",
+              "Arn",
+            ],
+          },
+          "Format": "$context.identity.sourceIp $context.identity.caller $context.identity.user [$context.requestTime] "$context.httpMethod $context.resourcePath $context.protocol" $context.status $context.responseLength $context.requestId",
+        },
+        "DeploymentId": {
+          "Ref": "NotificationPreferencesApiDeployment8889F828aa349d08721c059e833cc72e1424d188",
+        },
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+        "StageName": "prod",
+      },
+      "Type": "AWS::ApiGateway::Stage",
+    },
+    "NotificationPreferencesApipreferencesE79B81CE": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "NotificationPreferencesApi9CA62DAE",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "preferences",
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "NotificationPreferencesApipreferencesuserId3F6EFD16": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "NotificationPreferencesApipreferencesE79B81CE",
+        },
+        "PathPart": "{userId}",
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "NotificationPreferencesApipreferencesuserIdGETApiPermissionTestStackNotificationPreferencesApi9A74EB7BGETpreferencesuserId140D1624": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "PreferencesHandler6BA02968",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "NotificationPreferencesApi9CA62DAE",
+              },
+              "/",
+              {
+                "Ref": "NotificationPreferencesApiDeploymentStageprod40EBAD4D",
+              },
+              "/GET/preferences/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "NotificationPreferencesApipreferencesuserIdGETApiPermissionTestTestStackNotificationPreferencesApi9A74EB7BGETpreferencesuserIdC8C2F7ED": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "PreferencesHandler6BA02968",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "NotificationPreferencesApi9CA62DAE",
+              },
+              "/test-invoke-stage/GET/preferences/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "NotificationPreferencesApipreferencesuserIdGETD0E84279": {
+      "Properties": {
+        "AuthorizationType": "AWS_IAM",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "PreferencesHandler6BA02968",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "NotificationPreferencesApipreferencesuserId3F6EFD16",
+        },
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "NotificationPreferencesApipreferencesuserIdPUTApiPermissionTestStackNotificationPreferencesApi9A74EB7BPUTpreferencesuserIdBE81D892": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "PreferencesHandler6BA02968",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "NotificationPreferencesApi9CA62DAE",
+              },
+              "/",
+              {
+                "Ref": "NotificationPreferencesApiDeploymentStageprod40EBAD4D",
+              },
+              "/PUT/preferences/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "NotificationPreferencesApipreferencesuserIdPUTApiPermissionTestTestStackNotificationPreferencesApi9A74EB7BPUTpreferencesuserId27A813D0": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "PreferencesHandler6BA02968",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "NotificationPreferencesApi9CA62DAE",
+              },
+              "/test-invoke-stage/PUT/preferences/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "NotificationPreferencesApipreferencesuserIdPUTDFBEA153": {
+      "Properties": {
+        "AuthorizationType": "AWS_IAM",
+        "HttpMethod": "PUT",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "PreferencesHandler6BA02968",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "NotificationPreferencesApipreferencesuserId3F6EFD16",
+        },
+        "RestApiId": {
+          "Ref": "NotificationPreferencesApi9CA62DAE",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "NotificationPreferencesTable22114903": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "userId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "userId",
+            "KeyType": "HASH",
+          },
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "dummyai-notification-preferences",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "NotificationProcessorE91924AA": {
+      "DependsOn": [
+        "NotificationProcessorServiceRoleDefaultPolicyD97C500C",
+        "NotificationProcessorServiceRole3ED67535",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "6b8c4505ee65eee5a4fffcae8b694fbe5f5beeede5615c3222149ea523caf974.zip",
+        },
+        "Environment": {
+          "Variables": {
+            "EMAIL_TOPIC_ARN": {
+              "Ref": "EmailNotificationTopic0672A286",
+            },
+            "PREFERENCES_TABLE": {
+              "Ref": "NotificationPreferencesTable22114903",
+            },
+            "SMS_TOPIC_ARN": {
+              "Ref": "SmsNotificationTopic40CC5801",
+            },
+          },
+        },
+        "FunctionName": "dummyai-notification-processor",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "NotificationProcessorServiceRole3ED67535",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "NotificationProcessorServiceRole3ED67535": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "NotificationProcessorServiceRoleDefaultPolicyD97C500C": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:ChangeMessageVisibility",
+                "sqs:GetQueueUrl",
+                "sqs:DeleteMessage",
+                "sqs:GetQueueAttributes",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "JobCompletionQueueC98F036D",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": "sns:Publish",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "EmailNotificationTopic0672A286",
+              },
+            },
+            {
+              "Action": "sns:Publish",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "SmsNotificationTopic40CC5801",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "NotificationPreferencesTable22114903",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "NotificationPreferencesTable22114903",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "NotificationProcessorServiceRoleDefaultPolicyD97C500C",
+        "Roles": [
+          {
+            "Ref": "NotificationProcessorServiceRole3ED67535",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "NotificationProcessorSqsEventSourceTestStackJobCompletionQueueA92E22FC00553AC5": {
+      "Properties": {
+        "BatchSize": 10,
+        "EventSourceArn": {
+          "Fn::GetAtt": [
+            "JobCompletionQueueC98F036D",
+            "Arn",
+          ],
+        },
+        "FunctionName": {
+          "Ref": "NotificationProcessorE91924AA",
+        },
+      },
+      "Type": "AWS::Lambda::EventSourceMapping",
+    },
+    "PreferencesHandler6BA02968": {
+      "DependsOn": [
+        "PreferencesHandlerServiceRoleDefaultPolicy44FF522F",
+        "PreferencesHandlerServiceRole0D72552F",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "6b8c4505ee65eee5a4fffcae8b694fbe5f5beeede5615c3222149ea523caf974.zip",
+        },
+        "Environment": {
+          "Variables": {
+            "PREFERENCES_TABLE": {
+              "Ref": "NotificationPreferencesTable22114903",
+            },
+          },
+        },
+        "FunctionName": "dummyai-preferences-handler",
+        "Handler": "preferences.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "PreferencesHandlerServiceRole0D72552F",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "PreferencesHandlerDurationAlarmA6DE379A": {
+      "Properties": {
+        "AlarmDescription": "Preferences handler Lambda duration high",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "PreferencesHandler6BA02968",
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Statistic": "Average",
+        "Threshold": 10000,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "PreferencesHandlerErrorAlarm697B5615": {
+      "Properties": {
+        "AlarmDescription": "Preferences handler Lambda errors",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "PreferencesHandler6BA02968",
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "Errors",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 5,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "PreferencesHandlerServiceRole0D72552F": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "PreferencesHandlerServiceRoleDefaultPolicy44FF522F": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "NotificationPreferencesTable22114903",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "NotificationPreferencesTable22114903",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "PreferencesHandlerServiceRoleDefaultPolicy44FF522F",
+        "Roles": [
+          {
+            "Ref": "PreferencesHandlerServiceRole0D72552F",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "ProcessorDurationAlarm2E34C098": {
+      "Properties": {
+        "AlarmDescription": "Notification processor Lambda duration high",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "NotificationProcessorE91924AA",
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Statistic": "Average",
+        "Threshold": 30000,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ProcessorErrorAlarm65727A1E": {
+      "Properties": {
+        "AlarmDescription": "Notification processor Lambda errors",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "NotificationProcessorE91924AA",
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "Errors",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 5,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "QueueDepthAlarmD4A3A893": {
+      "Properties": {
+        "AlarmDescription": "Job completion queue depth high",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "JobCompletionQueueC98F036D",
+                "QueueName",
+              ],
+            },
+          },
+        ],
+        "EvaluationPeriods": 2,
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Namespace": "AWS/SQS",
+        "Period": 300,
+        "Statistic": "Maximum",
+        "Threshold": 1000,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SmsNotificationTopic40CC5801": {
+      "Properties": {
+        "TopicName": "dummyai-sms-notifications",
+      },
+      "Type": "AWS::SNS::Topic",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

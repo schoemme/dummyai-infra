@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Complete the notification stack implementation, fix standards compliance issues, add the missing preferences Lambda handler, wire the stack into bin/app.ts, and create CDK snapshot tests for both stacks. The existing notification-stack.ts is a good start but has several gaps against the infra-standards.md requirements.",
+  "status": "in_progress",
+  "steps": [
+    "Fix /projects/sandbox/dummyai-infra/lib/notification-stack.ts to add encryption at rest for the SQS queues. Use SQS-managed encryption (encryption: sqs.QueueEncryption.SQS_MANAGED) on both the main queue and the DLQ. The infra standard requires 'encryption at rest for all data stores'.",
+    "Fix /projects/sandbox/dummyai-infra/lib/notification-stack.ts to add encryption for the DynamoDB preferences table. Use encryption: dynamodb.TableEncryption.AWS_MANAGED (or the pointInTimeRecovery if desired). The table currently has no encryption setting.",
+    "Fix /projects/sandbox/dummyai-infra/lib/notification-stack.ts to add IAM authorization to the API Gateway. The infra standard says 'API Gateway must use Cognito or IAM authorization'. Add authorizationType: apigateway.AuthorizationType.IAM to both the GET and PUT methods on the preferences resource.",
+    "Fix /projects/sandbox/dummyai-infra/lib/notification-stack.ts to add missing CloudWatch alarms. The infra standard says 'Every Lambda must have CloudWatch alarms for errors and duration'. Currently: (a) The NotificationProcessor Lambda only has an error alarm - add a duration alarm. (b) The PreferencesHandler Lambda has NO alarms at all - add both error and duration alarms.",
+    "Create /projects/sandbox/dummyai-infra/lib/notification-handler/preferences.ts - a Lambda handler for the API Gateway preferences endpoint. It should handle GET (read user prefs from DynamoDB) and PUT (write user prefs to DynamoDB) by inspecting event.httpMethod. Follow the same DynamoDB patterns used in index.ts. The handler function should be exported as 'handler'. Use the PREFERENCES_TABLE environment variable.",
+    "Update /projects/sandbox/dummyai-infra/bin/app.ts to import and instantiate DummyAiNotificationStack from '../lib/notification-stack'. Following the naming convention DummyAi{Service}{Env}Stack, use 'DummyAiNotificationDevStack' as the stack ID. Use the same env (account: '123456789012', region: 'us-east-1') as the core stack.",
+    "Create /projects/sandbox/dummyai-infra/test/notification-stack.test.ts with CDK snapshot tests for the notification stack. Import DummyAiNotificationStack, synthesize it within a cdk.App, and use expect(template).toMatchSnapshot(). Follow standard CDK snapshot test patterns.",
+    "Create /projects/sandbox/dummyai-infra/test/core-stack.test.ts with CDK snapshot tests for the core stack. Import DummyAiCoreStack, synthesize it, and use expect(template).toMatchSnapshot(). The infra standard requires 'CDK snapshot tests for every stack'.",
+    "Run 'cd /projects/sandbox/dummyai-infra && npx tsc' to verify compilation.",
+    "Run 'cd /projects/sandbox/dummyai-infra && npx jest --updateSnapshot' to generate initial snapshots and verify all tests pass.",
+    "Run 'cd /projects/sandbox/dummyai-infra && npx jest' a second time to confirm snapshot tests pass on re-run (no drift)."
+  ],
+  "acceptance_criteria": [
+    "SQS queues have encryption at rest enabled",
+    "DynamoDB preferences table has encryption at rest enabled",
+    "API Gateway methods use IAM authorization",
+    "All Lambda functions (NotificationProcessor and PreferencesHandler) have both error AND duration CloudWatch alarms",
+    "preferences.ts Lambda handler exists and handles GET/PUT for user notification preferences",
+    "bin/app.ts instantiates DummyAiNotificationDevStack with the correct naming convention and region",
+    "test/notification-stack.test.ts exists with snapshot test that passes",
+    "test/core-stack.test.ts exists with snapshot test that passes",
+    "'npx tsc' compiles without errors",
+    "'npx jest' passes all tests including snapshot tests"
+  ],
+  "verification": [
+    "cd /projects/sandbox/dummyai-infra && npx tsc",
+    "cd /projects/sandbox/dummyai-infra && npx jest"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
