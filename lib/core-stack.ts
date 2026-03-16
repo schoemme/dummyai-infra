@@ -19,11 +19,9 @@ export class DummyAiCoreStack extends cdk.Stack {
     this.jobTable = new dynamodb.Table(this, 'InferenceJobTable', {
       partitionKey: { name: 'jobId', type: dynamodb.AttributeType.STRING },
       sortKey: { name: 'createdAt', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.ON_DEMAND,
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
-    // TODO: Notification service stack needs to be added
-    // See architecture decision in .kiro/steering/architecture-notification-service.md
   }
 }
