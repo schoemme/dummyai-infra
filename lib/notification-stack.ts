@@ -37,7 +37,7 @@ export class DummyAiNotificationStack extends cdk.Stack {
     const preferencesTable = new dynamodb.Table(this, 'NotificationPreferencesTable', {
       tableName: 'dummyai-notification-preferences',
       partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.ON_DEMAND,
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 

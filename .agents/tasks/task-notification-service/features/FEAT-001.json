@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Set up project configuration and install dependencies. The project is missing tsconfig.json, jest.config.js, and several npm dependencies required for compilation and testing.",
+  "status": "in_progress",
+  "steps": [
+    "Create /projects/sandbox/dummyai-infra/tsconfig.json with standard CDK TypeScript settings: target ES2020, module commonjs, lib ES2020, strict true, outDir ./cdk.out, rootDir '.', declaration true, sourceMap true, exclude node_modules and cdk.out. Include all .ts files in bin/, lib/, and test/ directories.",
+    "Create /projects/sandbox/dummyai-infra/jest.config.js with ts-jest preset, testMatch for '**/*.test.ts' files, and moduleFileExtensions for ts and js.",
+    "Update /projects/sandbox/dummyai-infra/package.json to add devDependencies: '@types/jest' (^29.5.0), '@types/node' (^20.0.0). The aws-lambda types and AWS SDK packages are only needed at runtime in the Lambda, NOT for CDK compilation/tests, so do not add them to the project root package.json.",
+    "Run 'cd /projects/sandbox/dummyai-infra && npm install' to install all dependencies.",
+    "Verify 'cd /projects/sandbox/dummyai-infra && npx tsc' compiles successfully. If there are TypeScript errors in notification-handler/index.ts due to missing aws-lambda types, that is expected - we will handle those files separately since they are Lambda runtime code that gets bundled, not CDK construct code. If tsc fails on those files, add them to tsconfig exclude or create a separate tsconfig for Lambda code."
+  ],
+  "acceptance_criteria": [
+    "tsconfig.json exists and is valid",
+    "jest.config.js exists and is valid",
+    "npm install completes without errors",
+    "npx tsc compiles successfully (CDK stack files must compile; Lambda handler files may be excluded if they have runtime-only dependencies)"
+  ],
+  "verification": [
+    "cd /projects/sandbox/dummyai-infra && npm install",
+    "cd /projects/sandbox/dummyai-infra && npx tsc"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
